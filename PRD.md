@@ -1,119 +1,136 @@
 # Planning Guide
 
-A desktop-style window application for web browsers that mimics a native Windows application interface with a custom trapezoidal button in the title bar that toggles "Madotate Mode" via click or keyboard shortcut.
+A Windows-style file explorer application with intelligent hover preview functionality that displays file contents or thumbnails when users hover over files for a configurable duration.
 
 **Experience Qualities**: 
-1. **Native-feeling** - Should feel like a real Windows desktop application with authentic window controls and interactions
-2. **Precise** - The trapezoidal button must be clearly visible, properly positioned, and immediately responsive to clicks
-3. **Accessible** - Keyboard shortcuts work reliably and visual feedback confirms mode changes instantly
+1. **Responsive** - Preview popups appear smoothly after hover delay with no performance lag
+2. **Informative** - File previews provide useful content at a glance (text snippets, file metadata)
+3. **Native-feeling** - Mimics Windows Explorer with authentic window chrome, file icons, and interaction patterns
 
-**Complexity Level**: Light Application (multiple features with basic state)
-This is a focused tool with a custom window interface, button interactions, keyboard shortcuts, and state management. It demonstrates a specific UI pattern without requiring multiple views or complex data flows.
+**Complexity Level**: Complex Application (advanced functionality with multiple views and state management)
+This application requires file system simulation, hover state management, configurable timing, preview generation for multiple file types, popup positioning logic, and persistent user preferences.
 
 ## Essential Features
 
-### Custom Window Interface
-- **Functionality**: Creates a desktop-style window with custom title bar, minimize/maximize/close controls, and draggable header
-- **Purpose**: Provides familiar Windows application experience in a web environment
-- **Trigger**: Application loads automatically on page load
-- **Progression**: Page loads → Window appears centered → User sees title bar with controls → Window is interactive
-- **Success criteria**: Window displays at 1000x700px, has "Explorador Madotate" title, supports drag/resize/minimize/maximize
+### File Explorer Interface
+- **Functionality**: Displays a hierarchical file/folder structure in a list view with icons, names, sizes, and types
+- **Purpose**: Allows users to browse and visualize file system contents like Windows Explorer
+- **Trigger**: Application loads with sample file structure
+- **Progression**: App loads → File list appears → User can navigate folders → Click folders to expand/collapse → See file metadata
+- **Success criteria**: Display at least 20-30 sample files across multiple folders, show icons for different file types, display size/modified date, support folder navigation
 
-### Trapezoidal Mode Toggle Button
-- **Functionality**: Custom-shaped gray trapezoidal button positioned in title bar (left of window controls) that toggles Madotate mode on/off
-- **Purpose**: Primary interaction point for activating the special mode, matching the original Madotate design aesthetic
-- **Trigger**: User clicks the trapezoidal button in the title bar
-- **Progression**: User clicks button → Mode state toggles → Visual feedback shows active/inactive state → Status text updates
-- **Success criteria**: Button visible with correct trapezoid shape, clickable, provides visual hover/active states, successfully toggles internal state
+### Hover Preview System
+- **Functionality**: When hovering over a file for configurable duration (default 400ms), displays a floating preview popup near cursor
+- **Purpose**: Provides quick file content inspection without opening files
+- **Trigger**: Mouse hovers over file item in list
+- **Progression**: Hover starts → Timer begins → After delay, preview appears → Preview shows file content → Mouse moves away, preview disappears
+- **Success criteria**: Preview appears at correct timing, positions near cursor without obscuring file list, disappears cleanly on mouse exit
 
-### Keyboard Shortcut (Ctrl+Alt+M)
-- **Functionality**: Global keyboard shortcut that toggles Madotate mode identically to clicking the button
-- **Purpose**: Power user accessibility and alternative input method
-- **Trigger**: User presses Ctrl+Alt+M simultaneously
-- **Progression**: User presses shortcut → Mode toggles → Same visual feedback as button click → Status updates
-- **Success criteria**: Shortcut works from anywhere in the window, provides same state change as button, shows toast notification confirming activation
+### Text File Preview
+- **Functionality**: For text-based files (.txt, .md, .json, .ts, .tsx, .cs, etc.), displays first 20-50 lines or up to 50KB
+- **Purpose**: Shows code/text content for quick inspection
+- **Trigger**: Hover timer completes on text file
+- **Progression**: Preview loads → Reads file content → Displays with syntax highlighting → Shows line numbers → Truncates if too long
+- **Success criteria**: Displays readable text content, maintains formatting, shows clear truncation indicator, loads quickly
 
-### Mode State Display
-- **Functionality**: Large centered text display showing current Madotate mode status
-- **Purpose**: Clear visual confirmation of the current application state
-- **Trigger**: Updates automatically whenever mode changes
-- **Progression**: Mode changes → Text content updates → Color/style reflects active/inactive state
-- **Success criteria**: Text clearly shows "Modo Madotate Activado" or "Modo Madotate Desactivado" with appropriate styling
+### Image File Preview
+- **Functionality**: For image files (.jpg, .png, .gif, .svg), displays thumbnail preview with dimensions
+- **Purpose**: Visual confirmation of image content
+- **Trigger**: Hover timer completes on image file
+- **Progression**: Preview loads → Displays thumbnail → Shows dimensions and file size → Maintains aspect ratio
+- **Success criteria**: Images render clearly at appropriate size, dimensions shown accurately
+
+### Settings Panel
+- **Functionality**: Configurable settings for hover delay (200-1000ms), preview max lines (10-100), preview max size (10-200KB)
+- **Purpose**: Allows users to customize preview behavior to their preferences
+- **Trigger**: Click settings icon in toolbar
+- **Progression**: Click settings → Panel slides in → Adjust sliders/inputs → Settings save automatically → Changes apply immediately
+- **Success criteria**: Settings persist via useKV, changes take effect without reload, reasonable default values
 
 ## Edge Case Handling
 
-- **Rapid toggling**: Debounce or queue multiple rapid clicks/keypresses to prevent state confusion
-- **Window resize boundaries**: Enforce minimum window size (600x400) to prevent layout breaking
-- **Keyboard shortcut conflicts**: Use uncommon combination (Ctrl+Alt+M) to minimize browser conflicts, show toast on activation
-- **Initial load state**: Default to mode OFF, ensure button and text sync on first render
-- **Focus loss**: Keyboard shortcut works when window has focus, show subtle indicator if shortcut pressed without focus
+- **Rapid hover movements**: Cancel preview timer if mouse leaves before delay completes, prevent multiple previews stacking
+- **Large files**: Limit preview size, show "File too large" message for files exceeding max size, provide option to increase limit
+- **Binary files**: Show file metadata only (no content preview) for .exe, .dll, .zip, etc.
+- **Preview positioning**: Detect screen edges and flip preview position to keep it visible, prevent preview from going off-screen
+- **Folder hover**: No preview for folders, only files trigger preview logic
+- **Empty files**: Show "Empty file" message for 0-byte files
+- **Performance**: Debounce preview generation, cache recent previews, limit concurrent preview operations
 
 ## Design Direction
 
-The design should evoke a professional, technical desktop application from the Windows ecosystem - clean, geometric, functional with subtle gradients and shadows that suggest depth. The trapezoidal button should be the visual focal point with a distinctive industrial/technical aesthetic reminiscent of specialized software tools.
+The design should evoke a professional Windows 10/11 Explorer aesthetic - clean lines, subtle depth through shadows and borders, organized grid layouts with clear hierarchy. The color palette should feel technical and professional with blues and grays that suggest precision tooling.
 
 ## Color Selection
 
-A professional gray-scale palette with blue accents suggesting technical software, creating a familiar desktop application aesthetic.
+A modern Windows-inspired palette with professional blues and grays, creating familiar desktop application aesthetics with high contrast for readability.
 
-- **Primary Color**: Deep slate blue `oklch(0.35 0.08 250)` - Professional authority for the window chrome and active states
-- **Secondary Colors**: Cool grays `oklch(0.25 0.01 250)` for title bar, `oklch(0.95 0.005 250)` for window background - Creates depth hierarchy
-- **Accent Color**: Bright cyan blue `oklch(0.65 0.15 230)` - Highlights active mode state and button hover, technical software feeling
+- **Primary Color**: Windows blue `oklch(0.55 0.18 250)` - Authority and action for buttons, selected items, and active states
+- **Secondary Colors**: Cool slate `oklch(0.30 0.02 250)` for title bar, light gray `oklch(0.95 0.005 250)` for file list background
+- **Accent Color**: Bright cyan `oklch(0.70 0.15 230)` - Highlights hover states, preview borders, and interactive elements
 - **Foreground/Background Pairings**: 
-  - Title bar gray `oklch(0.25 0.01 250)`: White text `oklch(0.98 0 0)` - Ratio 12.4:1 ✓
-  - Window background `oklch(0.95 0.005 250)`: Dark text `oklch(0.25 0.01 250)` - Ratio 12.1:1 ✓
-  - Accent cyan `oklch(0.65 0.15 230)`: White text `oklch(0.98 0 0)` - Ratio 5.8:1 ✓
-  - Trapezoid button gray `oklch(0.50 0.01 250)`: White icon/text `oklch(0.98 0 0)` - Ratio 7.2:1 ✓
+  - Title bar `oklch(0.30 0.02 250)`: White text `oklch(0.98 0 0)` - Ratio 11.2:1 ✓
+  - File list background `oklch(0.95 0.005 250)`: Dark text `oklch(0.25 0.01 250)` - Ratio 12.1:1 ✓
+  - Accent cyan `oklch(0.70 0.15 230)`: White text `oklch(0.98 0 0)` - Ratio 7.1:1 ✓
+  - Preview popup `oklch(0.98 0 0)`: Dark text `oklch(0.25 0.01 250)` - Ratio 12.8:1 ✓
 
 ## Font Selection
 
-Typography should convey technical precision and desktop application professionalism using clear, readable system-style fonts.
+Typography should convey technical precision using clear, highly readable monospace and sans-serif fonts appropriate for a developer-focused file explorer.
 
 - **Typographic Hierarchy**: 
   - Window Title: Segoe UI Semibold/14px/normal tracking - Clean Windows aesthetic
-  - Status Display: Segoe UI Bold/32px/tight tracking - Large, impactful state indicator
-  - Body Text: Segoe UI Regular/14px/normal tracking - Standard desktop app readability
-  - Button Labels: Segoe UI Medium/12px/wide tracking - Clear action labels
+  - File Names: Segoe UI Regular/13px/normal tracking - Clear readability in dense lists
+  - File Metadata: Segoe UI Regular/11px/normal tracking - Secondary information
+  - Preview Content: JetBrains Mono Regular/12px/1.4 line-height - Monospace for code viewing
+  - Settings Labels: Segoe UI Medium/13px/normal tracking - Clear control labels
 
 ## Animations
 
-Animations should be subtle and functional, enhancing the desktop application feel with smooth state transitions and responsive feedback.
+Animations should feel snappy and functional like native OS interactions, enhancing usability without creating delays.
 
-Use micro-interactions for button hover (50ms color shift), mode toggle confirmation (200ms scale pulse on status text), window drag (no animation, immediate response), and toast notifications (300ms slide-in from top). All animations should feel snappy and purposeful like native OS interactions.
+Use 150ms fade-in for preview appearance (with 400ms delay before showing), instant removal on mouse exit, 50ms hover state transitions on file rows, 200ms slide-in for settings panel, and smooth 100ms color transitions for interactive elements. All timing should feel responsive and immediate.
 
 ## Component Selection
 
 - **Components**: 
-  - Card (custom window chrome) - Heavy shadow, rounded corners, custom title bar with absolute positioned controls
-  - Button (window controls) - Minimal style for minimize/maximize/close with hover states
-  - Custom SVG Path (trapezoid button) - Rendered inline with pointer events, distinct hover/active states
-  - Toast (sonner) - Keyboard shortcut confirmation feedback
+  - Card (custom window chrome with title bar) - Deep shadow, minimal rounded corners
+  - Scroll Area (file list container) - Native-feeling scrollbar styling
+  - Popover (preview popup) - Absolute positioned near cursor with arrow
+  - Slider (settings controls) - For hover delay, max lines, max size configuration
+  - Badge (file type indicators) - Color-coded by file extension
+  - Separator (between toolbar and file list) - Subtle divider lines
   
 - **Customizations**: 
-  - Custom Window component with draggable title bar using framer-motion drag constraints
-  - Custom TrapezoidButton component using SVG path with gray fill and blue hover state
-  - Window control buttons styled to match Windows 10/11 aesthetic (hover backgrounds, icon colors)
+  - FileListItem component with hover state and icon based on file type
+  - PreviewPopup component with dynamic positioning and content rendering
+  - SettingsPanel component with persisted slider values
+  - FileIcon component with mapping for .txt, .md, .json, .ts, .tsx, .cs, .jpg, .png, etc.
   
 - **States**: 
-  - Trapezoid button: Default gray, hover cyan-blue, active (pressed) darker blue, toggled-on bright cyan with subtle glow
-  - Window controls: Transparent default, light gray hover, red hover for close button
-  - Mode display: Gray text when off, cyan text with subtle animation when on
+  - File row: Default transparent, hover light blue background, selected blue background with white text
+  - Preview popup: Hidden by default, visible with fade-in animation, repositions on edge detection
+  - Settings button: Gray default, blue hover, blue with white icon when panel open
   
 - **Icon Selection**: 
-  - Minus (minimize window)
-  - Square/Squares (maximize/restore window)
-  - X (close window)
-  - Custom trapezoid SVG path for mode toggle button
+  - Folder, FolderOpen (folder states)
+  - File, FileText, FileCode (generic and text files)
+  - FileImage, FileArchive (specialized file types)
+  - Gear (settings panel trigger)
+  - Clock (hover delay visualization)
+  - Eye (preview toggle indicator)
+  - Minus, Square, X (window controls)
   
 - **Spacing**: 
-  - Title bar height: 40px with 12px internal padding
-  - Button spacing: 8px gap between window controls
-  - Content padding: 24px all sides within window body
-  - Trapezoid button: 8px from left edge of title bar
+  - Title bar: 40px height with 12px padding
+  - File rows: 32px height with 8px vertical padding, 12px horizontal
+  - Preview popup: 16px padding, max 400px width, max 500px height
+  - Settings panel: 300px width, 24px padding
+  - Icon-text gap: 12px in file rows
   
 - **Mobile**: 
-  - Window fills viewport on mobile (no resize/drag)
-  - Title bar remains functional but window controls stack if needed
-  - Trapezoid button maintains visibility, increases touch target to 44px minimum
-  - Status text scales down to 24px on small screens
-  - Keyboard shortcut less relevant on mobile, but button remains primary interaction
+  - Window fills viewport completely
+  - File list becomes full-width with larger touch targets (44px rows)
+  - Preview disabled on mobile (no hover interaction)
+  - Settings panel overlays as bottom sheet instead of side panel
+  - Reduce font sizes by 1-2px for better density

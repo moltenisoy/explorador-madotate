@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { Gear } from '@phosphor-icons/react'
 
 interface TrapezoidButtonProps {
   isActive: boolean
@@ -9,34 +10,16 @@ export function TrapezoidButton({ isActive, onClick }: TrapezoidButtonProps) {
   return (
     <motion.button
       onClick={onClick}
-      className="relative flex items-center justify-center w-10 h-7 cursor-pointer group"
+      className={`flex items-center justify-center w-9 h-9 rounded transition-all ${
+        isActive 
+          ? 'bg-accent text-accent-foreground' 
+          : 'bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground'
+      }`}
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
-      title="Activar Modo Madotate (Ctrl+Alt+M)"
+      title="Configuración de Vista Previa"
     >
-      <svg
-        width="32"
-        height="24"
-        viewBox="0 0 32 24"
-        className="transition-all duration-150"
-      >
-        <path
-          d="M 6 0 L 26 0 L 32 24 L 0 24 Z"
-          className={`transition-all duration-150 ${
-            isActive
-              ? 'fill-accent drop-shadow-[0_0_8px_rgba(100,200,255,0.6)]'
-              : 'fill-muted-foreground group-hover:fill-accent/80'
-          }`}
-        />
-      </svg>
-      {isActive && (
-        <motion.div
-          className="absolute inset-0 bg-accent/20 rounded"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.2 }}
-        />
-      )}
+      <Gear size={18} weight={isActive ? 'fill' : 'regular'} />
     </motion.button>
   )
 }
