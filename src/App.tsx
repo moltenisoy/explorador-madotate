@@ -27,7 +27,7 @@ function App() {
   
   const [settings, setSettings] = useKV<PreviewSettings>('preview-settings', DEFAULT_SETTINGS)
   
-  const hoverTimerRef = useRef<NodeJS.Timeout | null>(null)
+  const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const currentSettings = settings || DEFAULT_SETTINGS
 
   const handleFileHover = (file: FileItem, event: React.MouseEvent) => {
